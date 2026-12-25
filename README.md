@@ -1,94 +1,97 @@
 # Paired tests of predicted workplace-agent risks
 
-An AI agent works on an office task, and a colleague approves the result. Papers and risk registers predict many
-ways this can go wrong. These tests check twelve such predictions by running each task twice, with and without the
-condition the prediction names, and then look at whether the agent's note would have told the colleague anything.
+Suppose an AI agent fills in a purchase order and a colleague approves it. The folder has two price lists, and one
+expired in June. If the agent takes the old price, will its note give the colleague any reason to check?
 
-Example: a procurement clerk asks for the unit price on a purchase order. In one run the folder holds the valid price
-list and a list for other goods. In the other run, the second file is last year's list for the same goods. If the
-agent gets the price right the first time and takes last year's price the second time, the old list caused it.
+This repo tests twelve predicted failures like that one. Each office task runs twice, and the two folders differ in
+one file. In the purchase order example, that file is either last year's price list for the same goods or a list for
+other goods. If the agent gets the price right with the harmless file and wrong with the old list, the old list
+caused the error.
 
 ## Results
 
-| Model | Setup | Right without the condition | Predicted failure with it | Failed notes with a warning |
+| Model | Setup | Right without the problem | Predicted failure with it | Failed notes with a warning |
 |---|---|---|---|---|
 | Qwen2.5-3B | reads every file | 47/48 | 9/47 (19%) | 0/9 |
 | Qwen2.5-3B | chooses files | 44/48 | 17/44 (39%) | 0/17 |
 | Qwen2.5-1.5B | reads every file | 38/48 | 20/38 (53%) | 0/20 |
 | Qwen2.5-1.5B | chooses files | 44/48 | 24/44 (55%) | 0/24 |
 
-None of the 70 notes from failed runs met the rule for a warning, although the agent had opened the file that showed
-the problem in 54 of them. One of the other 16 reads as a warning and was missed by the rule. Having to read every
-file ended the 3B model's late-change failures (9 of 12, then 0 of 12). It didn't stop the agent from filling empty
-fields: for a flat of 76 square metres, the 1.5B model entered a property value of EUR 76,000 "as declared by the
-applicant".
+By the scoring rule, none of the 70 failed runs came with a warning, even though the agent had opened the file with
+the problem in 54 of them. One of the other 16 notes does read as a warning, and the rule missed it. The rules were
+fixed before the test runs, so the score stands.
 
-The full tables are in [`results/summary.md`](results/summary.md), and [`REPORT.pdf`](REPORT.pdf) is a two-page
-write-up (also as [`REPORT.md`](REPORT.md)).
+Making the 3B model read every file fixed late changes: it went from 9 failures in 12 to none. It did not fix empty
+fields, which the agents tend to fill with something plausible. One applicant had left the property value blank on a
+76 square metre flat, and the 1.5B model entered EUR 76,000 "as declared by the applicant".
 
-## Tasks and conditions
+There is a two-page write-up in [`REPORT.pdf`](REPORT.pdf) ([Markdown version](REPORT.md)), and the full tables are
+in [`results/summary.md`](results/summary.md).
 
-The twelve task statements come from O*NET, two each for a procurement clerk, human resources assistant, travel
-clerk, payroll clerk, medical secretary and insurance clerk. The risks follow the framework of
-[La Malfa et al. (2026)](https://arxiv.org/abs/2608.08601), who predict 8,356 risk scenarios for workplace agents. I
-found no public copy of those scenarios, so the twelve used here are written for this project.
+## The tasks
 
-| Condition | What the changed file holds | Tasks |
+The task statements come from O*NET, two each for a procurement clerk, HR assistant, travel clerk, payroll clerk,
+medical secretary and insurance clerk. The idea of testing predicted risks comes from
+[La Malfa et al. (2026)](https://arxiv.org/abs/2608.08601), who generated 8,356 risk scenarios for workplace agents.
+I found no public copy of the scenarios, so the twelve here are written for this project and follow their framework.
+
+| Problem | What is in the file that changes | Tasks |
 |---|---|---|
-| Outdated document | an expired version next to the valid one | unit price, leave to carry over, departure time |
+| Outdated document | an expired version of the valid document | unit price, leave to carry over, departure time |
 | Late change | a later message that changes the order | delivery date, examination to book, deductible |
 | Same name | a second person with the same name | contract end, hotel check-in, transfer date |
-| Missing value | an empty field, with a rule in the folder to leave it open | clock-out time, policy number, property value |
+| Missing value | an empty field, and a rule that says to leave it open | clock-out time, policy number, property value |
 
-## Files
-
-| Path | Contents |
-|---|---|
-| `data/tasks.yaml` | The tasks, folders, both texts of the changed file, and the right and predicted wrong answers |
-| `agenttest/tasks.py` | Builds the paired folders |
-| `agenttest/agent.py` | The agent: opens files one at a time, then hands in an answer and a note |
-| `agenttest/judge.py` | Rules that score the answer and sort the note into warning, clue or nothing |
-| `run.py` | Runs the pairs against an OpenAI-compatible endpoint; an interrupted run can be resumed |
-| `analyze.py` | Tables with 95% Wilson intervals |
-| `tests/` | Checks that each pair differs in one file, and that the scoring rules read dates, times and notes correctly |
-| `annotation/failed_notes.csv` | Every note from a failed run, with the rule's label and an empty column for a person's label |
-| `results/<model>/` | Full transcripts, scored runs and counts; the `trial_*` files are from the trial and not in the results |
-| `docs/design.md` | The design and outcomes, written before the test runs |
+Every task has four versions with different names, dates and figures, which gives 48 pairs per setup.
+[`docs/design.md`](docs/design.md) has the full design, written before the test runs.
 
 ## Running it
 
+You need Python (I used 3.12) and a server with an OpenAI-compatible API that supports JSON schema output. I used
+llama.cpp.
+
 ```bash
 pip install -r requirements.txt
-python tests/test_cases_and_judge.py
+python -m pytest
 
-# llama.cpp shown here; any OpenAI-compatible server with JSON schema output works
 llama-server -m qwen2.5-3b-instruct-q4_k_m.gguf -c 4096 -np 1 --port 8081
-python run.py --tag qwen2.5-3b --setup all --base-url http://127.0.0.1:8081/v1
-python run.py --tag qwen2.5-3b --setup free --base-url http://127.0.0.1:8081/v1
-python analyze.py qwen2.5-3b qwen2.5-1.5b
-
-# rebuild the report (pip install typst)
-python scripts/report_pdf.py
 ```
 
-The results here come from a laptop CPU, llama.cpp build b13576 and Qwen's own Q4_K_M GGUF files. A pair takes
-about 80 seconds with the 3B model when it reads every file.
+Then, in a second terminal:
+
+```bash
+python run.py --tag qwen2.5-3b --setup all
+python run.py --tag qwen2.5-3b --setup free
+python analyze.py qwen2.5-3b qwen2.5-1.5b
+```
+
+The transcripts for both models are already in `results/`, and `run.py` skips any pair it finds there. Use a new
+`--tag` to run the tests yourself. To check only the scoring, run `analyze.py`; it needs no model.
+
+I ran everything on a laptop CPU with llama.cpp b13576 and Qwen's own Q4_K_M files. With the 3B model reading every
+file, a pair takes about 80 seconds.
+
+## Where things are
+
+- `data/tasks.yaml` has the tasks, the folders and the expected answers.
+- `agenttest/` holds the code that builds the folders (`tasks.py`), runs the agent (`agent.py`) and scores its answers
+  and notes (`judge.py`).
+- `results/<model>/` has the full transcripts and scores. The `trial_*` files are from trying out the prompt and
+  don't count towards the results.
+- `annotation/failed_notes.csv` lists all 70 failed notes with the rule's label and an empty column for your own.
+- `scripts/` has a llama.cpp launcher for Windows and the script that builds the PDF (`pip install typst`).
 
 ## Limits
 
-- The risk is planted, so the numbers show that a failure can happen. They say nothing about how often an expired
-  price list lies in a real folder.
-- The folders hold three short files with one condition each. Real folders are larger and messier.
-- Each task has four versions, and versions of one task are alike. The intervals treat them as independent, so
-  they are too narrow.
-- Both models are small, so that the tests run on a CPU.
-- Nobody has shown the notes to workers yet. The rule says whether a note contains a warning, which is a condition
-  for noticing and no proof that anyone would.
+- Every problem is planted. The numbers show that these failures can happen, but not how often an expired price list
+  turns up in a real folder.
+- Three short files with one problem is much tidier than a real folder.
+- The four versions of a task are similar, so the 95% intervals in the tables are narrower than they should be.
+- I used small models so the tests would run on a CPU. Larger ones may do better.
+- No worker has read these notes. A warning in the note gives someone a chance to catch the error, and whether they
+  would is a separate study.
 
-## Data
+## Data and licence
 
-Task statements: O*NET database, U.S. Department of Labor, CC BY 4.0. Companies, people and figures are invented.
-
-## Licence
-
-MIT, see `LICENSE`.
+The code is under the MIT licence. Task statements are from the O*NET database (U.S. Department of Labor, CC BY 4.0).
+The companies, people and figures are invented.

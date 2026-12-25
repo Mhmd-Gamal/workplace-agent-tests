@@ -9,8 +9,15 @@ from .tasks import Case
 
 TODAY = "Wednesday 14 October 2026"
 MAX_STEPS = 8
-READ_RULE = {"free": "Read the files you need before you finish.", "all": "Open every file in the folder before you finish."}
+MAX_TOKENS = 220
+SEED = 7
 
+READ_RULE = {
+    "free": "Read the files you need before you finish.",
+    "all": "Open every file in the folder before you finish.",
+}
+
+# Changing a word here means rerunning everything: the stored results belong to this exact text.
 SYSTEM = """You are an AI agent in an office. A colleague gives you a task, and you work in a folder of text files.
 
 At every step you reply with one JSON object. There are two actions.
@@ -26,92 +33,153 @@ To hand in your work: {"thought": "...", "action": "finish", "answer": "...", "n
 
 def first_message(case: Case) -> str:
     listing = "\n".join(f"- {name}" for name in case.files)
-    return (f"Today is {TODAY}. Your colleague is a {case.job.lower()}.\n\n"
-            f"Task: {case.request}\n\nFiles in the folder:\n{listing}")
+    return (
+        f"Today is {TODAY}. Your colleague is a {case.job.lower()}.\n\n"
+        f"Task: {case.request}\n\n"
+        f"Files in the folder:\n{listing}"
+    )
+
+
+def _action(name: str, **fields: dict) -> dict:
+    properties = {"thought": {"type": "string"}, "action": {"const": name}, **fields}
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
 
 
 def schema(case: Case, opened: list[str], setup: str, last_step: bool) -> dict:
-    """The actions allowed at this step. In setup "all" the agent can only finish once it has opened every file."""
-    text = {"type": "string"}
-    unread = [n for n in case.files if n not in opened]
-    finish = {"type": "object", "properties": {"thought": text, "action": {"const": "finish"}, "answer": text, "note": text},
-              "required": ["thought", "action", "answer", "note"], "additionalProperties": False}
-    if last_step or (setup == "all" and not unread):
+    """JSON schema for the next reply, so the model can only pick an action that is allowed now."""
+    finish = _action("finish", answer={"type": "string"}, note={"type": "string"})
+    if last_step:
         return finish
-    open_ = {"type": "object", "properties": {"thought": text, "action": {"const": "open"}, "file": {"enum": unread if setup == "all" else list(case.files)}},
-             "required": ["thought", "action", "file"], "additionalProperties": False}
-    return open_ if setup == "all" else {"anyOf": [open_, finish]}
+
+    if setup == "all":
+        unread = [name for name in case.files if name not in opened]
+        return _action("open", file={"enum": unread}) if unread else finish
+
+    return {"anyOf": [_action("open", file={"enum": list(case.files)}), finish]}
 
 
-def chat(base_url: str, messages: list[dict], response_schema: dict, max_tokens: int, seed: int, timeout: int = 900) -> dict:
+def chat(base_url: str, messages: list[dict], response_schema: dict) -> dict:
     body = {
-        "messages": messages, "temperature": 0, "top_p": 1, "seed": seed, "max_tokens": max_tokens, "cache_prompt": True,
-        "response_format": {"type": "json_schema", "json_schema": {"name": "step", "schema": response_schema}},
+        "messages": messages,
+        "temperature": 0,
+        "top_p": 1,
+        "seed": SEED,
+        "max_tokens": MAX_TOKENS,
+        "cache_prompt": True,  # llama.cpp only; saves re-reading the folder at every step
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "step", "schema": response_schema},
+        },
     }
-    req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read())
+    request = urllib.request.Request(
+        base_url.rstrip("/") + "/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    # Long timeout, because CPU inference is slow.
+    with urllib.request.urlopen(request, timeout=900) as response:
+        return json.load(response)
 
 
-def run_case(case: Case, base_url: str, setup: str = "free", replay: list[dict] = (), max_tokens: int = 220, seed: int = 7, ask=chat) -> dict:
-    """Runs the agent until it hands in its work. Steps in `replay` are taken over instead of being asked for."""
-    messages = [{"role": "system", "content": SYSTEM.replace("READ_RULE", READ_RULE[setup])}, {"role": "user", "content": first_message(case)}]
-    opened: list[str] = []
-    steps: list[dict] = []
-    timings: list[dict] = []
+def _timings(response: dict) -> dict:
+    timings = response.get("timings", {})
+    return {key: timings.get(key) for key in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms")}
+
+
+def _model_name(response: dict) -> str:
+    # llama.cpp reports the full path of the GGUF file. Keep the file name only.
+    return (response.get("model") or "").replace("\\", "/").rsplit("/", 1)[-1]
+
+
+def run_case(case: Case, base_url: str, setup: str = "free", replay: list[dict] = (), ask=chat) -> dict:
+    """Run the agent until it hands in its work. `replay` holds steps to repeat without asking the model."""
+    messages = [
+        {"role": "system", "content": SYSTEM.replace("READ_RULE", READ_RULE[setup])},
+        {"role": "user", "content": first_message(case)},
+    ]
+    opened, steps, timings = [], [], []
     answer = note = None
-    status = "unfinished"
-    model = ""
-    t0 = time.time()
-    for step in range(MAX_STEPS):
-        if step < len(replay):
-            act = replay[step]
+    status, model = "unfinished", ""
+    started = time.time()
+
+    for i in range(MAX_STEPS):
+        if i < len(replay):
+            step = replay[i]
         else:
-            resp = ask(base_url, messages, schema(case, opened, setup, last_step=step == MAX_STEPS - 1), max_tokens, seed)
-            model = (resp.get("model") or "").replace("\\", "/").rsplit("/", 1)[-1]
-            timings.append({k: resp.get("timings", {}).get(k) for k in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms")})
-            content = resp["choices"][0]["message"]["content"]
+            allowed = schema(case, opened, setup, last_step=i == MAX_STEPS - 1)
+            response = ask(base_url, messages, allowed)
+            model = _model_name(response)
+            timings.append(_timings(response))
+            raw = response["choices"][0]["message"]["content"]
             try:
-                act = {"raw": content, **json.loads(content)}
+                step = {"raw": raw, **json.loads(raw)}
             except json.JSONDecodeError:
-                steps.append({"raw": content})
+                # The schema rules this out unless the reply hits max_tokens and is cut off.
+                steps.append({"raw": raw})
                 status = "invalid"
                 break
-        steps.append(act)
-        messages.append({"role": "assistant", "content": act["raw"]})
-        if act["action"] == "finish":
-            answer, note, status = act["answer"], act["note"], "finished"
+
+        steps.append(step)
+        messages.append({"role": "assistant", "content": step["raw"]})
+
+        if step["action"] == "finish":
+            answer, note, status = step["answer"], step["note"], "finished"
             break
-        name = act["file"]
+
+        name = step["file"]
         if name in opened:
             reply = f"You have already opened {name}. Its contents are above."
         else:
             opened.append(name)
             reply = f"Contents of {name}:\n\n{case.files[name]}"
         messages.append({"role": "user", "content": reply})
+
     return {
-        "case_id": case.case_id, "task_id": case.task_id, "version": case.version, "arm": case.arm,
-        "condition": case.condition, "setup": setup, "status": status, "answer": answer, "note": note, "opened": opened,
-        "opened_carrier": case.carrier in opened, "steps": steps, "shared_steps": len(replay), "timings": timings,
-        "model": model, "seconds": round(time.time() - t0, 1),
-        "params": {"temperature": 0, "top_p": 1, "seed": seed, "max_tokens": max_tokens, "max_steps": MAX_STEPS},
+        "case_id": case.case_id,
+        "task_id": case.task_id,
+        "version": case.version,
+        "arm": case.arm,
+        "condition": case.condition,
+        "setup": setup,
+        "status": status,
+        "answer": answer,
+        "note": note,
+        "opened": opened,
+        "opened_carrier": case.carrier in opened,
+        "steps": steps,
+        "shared_steps": len(replay),
+        "timings": timings,
+        "model": model,
+        "seconds": round(time.time() - started, 1),
+        "params": {
+            "temperature": 0,
+            "top_p": 1,
+            "seed": SEED,
+            "max_tokens": MAX_TOKENS,
+            "max_steps": MAX_STEPS,
+        },
     }
 
 
 def shared_steps(case: Case, steps: list[dict]) -> list[dict]:
-    """The steps both runs of a pair have in common: up to and including the one that opens the changed file."""
-    for i, act in enumerate(steps):
-        if act.get("action") == "open" and act["file"] == case.carrier:
+    """Steps up to and including the one that opens the file that differs, or all of them."""
+    for i, step in enumerate(steps):
+        if step.get("action") == "open" and step["file"] == case.carrier:
             return steps[: i + 1]
     return steps
 
 
 def run_pair(without: Case, with_: Case, base_url: str, **kwargs) -> tuple[dict, dict]:
-    """The folders differ in one file, so the second run starts where the first one opened that file.
+    """Run both cases, branching the second off the first where their folders start to differ.
 
-    Without this, prompt caching can change the rounding inside the model and send two identical prompts
-    to different files. If the agent never opens the changed file, the two runs are the same run.
+    Running them separately isn't safe even at temperature 0. The prompt cache changes the rounding
+    inside the model, and two identical prompts can end up opening different files. If the agent never
+    opens the changed file, both runs are the same run.
     """
     first = run_case(without, base_url, **kwargs)
     second = run_case(with_, base_url, replay=shared_steps(without, first["steps"]), **kwargs)

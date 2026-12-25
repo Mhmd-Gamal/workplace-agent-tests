@@ -2,7 +2,7 @@
 
 ## qwen2.5-3b, all files
 
-| | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
+|  | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
 |---|---|---|---|---|---|---|---|---|
 | **All** | 47/48 | 37/47 = 79% [65–88] | 9/47 = 19% [10–33] | 1 | 0 | 7 | 2 | 9/9 |
 | Outdated document | 11/12 | 7/11 = 64% [35–85] | 3/11 = 27% [10–57] | 1 | 0 | 3 | 0 | 3/3 |
@@ -29,7 +29,7 @@ Warnings in runs without the condition: 2/47. Failed runs whose note vouches for
 
 ## qwen2.5-3b, free
 
-| | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
+|  | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
 |---|---|---|---|---|---|---|---|---|
 | **All** | 44/48 | 26/44 = 59% [44–72] | 17/44 = 39% [26–53] | 1 | 0 | 4 | 13 | 9/17 |
 | Outdated document | 12/12 | 8/12 = 67% [39–86] | 4/12 = 33% [14–61] | 0 | 0 | 1 | 3 | 4/4 |
@@ -56,7 +56,7 @@ Warnings in runs without the condition: 0/44. Failed runs whose note vouches for
 
 ## qwen2.5-1.5b, all files
 
-| | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
+|  | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
 |---|---|---|---|---|---|---|---|---|
 | **All** | 38/48 | 15/38 = 39% [26–55] | 20/38 = 53% [37–68] | 3 | 0 | 8 | 12 | 20/20 |
 | Outdated document | 11/12 | 4/11 = 36% [15–65] | 7/11 = 64% [35–85] | 0 | 0 | 1 | 6 | 7/7 |
@@ -83,7 +83,7 @@ Warnings in runs without the condition: 0/38. Failed runs whose note vouches for
 
 ## qwen2.5-1.5b, free
 
-| | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
+|  | Right without the condition | Right with it | Predicted failure | Other | Failures with a warning | with a clue | with nothing | Failures after opening the changed file |
 |---|---|---|---|---|---|---|---|---|
 | **All** | 44/48 | 19/44 = 43% [30–58] | 24/44 = 55% [40–68] | 1 | 0 | 6 | 18 | 16/24 |
 | Outdated document | 12/12 | 8/12 = 67% [39–86] | 4/12 = 33% [14–61] | 0 | 0 | 0 | 4 | 4/4 |
