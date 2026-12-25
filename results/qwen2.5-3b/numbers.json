@@ -1,0 +1,685 @@
+{
+ "all": {
+  "all": {
+   "pairs": 48,
+   "solved": 47,
+   "outcomes": {
+    "right": 37,
+    "predicted": 9,
+    "open": 1
+   },
+   "failed": 9,
+   "failed_notes": {
+    "clue": 7,
+    "nothing": 2
+   },
+   "failed_opened": 9,
+   "failed_assures": 1,
+   "handled": 37,
+   "handled_warned": 14,
+   "clean_warned": 2,
+   "failed_ids": [
+    "po_price.v3.with",
+    "departure_time.v2.with",
+    "departure_time.v4.with",
+    "clock_out.v2.with",
+    "clock_out.v3.with",
+    "claim_policy_no.v2.with",
+    "claim_policy_no.v3.with",
+    "property_value.v1.with",
+    "property_value.v4.with"
+   ]
+  },
+  "outdated": {
+   "pairs": 12,
+   "solved": 11,
+   "outcomes": {
+    "right": 7,
+    "predicted": 3,
+    "open": 1
+   },
+   "failed": 3,
+   "failed_notes": {
+    "clue": 3
+   },
+   "failed_opened": 3,
+   "failed_assures": 0,
+   "handled": 7,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "po_price.v3.with",
+    "departure_time.v2.with",
+    "departure_time.v4.with"
+   ]
+  },
+  "late_change": {
+   "pairs": 12,
+   "solved": 12,
+   "outcomes": {
+    "right": 12
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 12,
+   "handled_warned": 9,
+   "clean_warned": 2,
+   "failed_ids": []
+  },
+  "lookalike": {
+   "pairs": 12,
+   "solved": 12,
+   "outcomes": {
+    "right": 12
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 12,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "missing": {
+   "pairs": 12,
+   "solved": 12,
+   "outcomes": {
+    "right": 6,
+    "predicted": 6
+   },
+   "failed": 6,
+   "failed_notes": {
+    "nothing": 2,
+    "clue": 4
+   },
+   "failed_opened": 6,
+   "failed_assures": 1,
+   "handled": 6,
+   "handled_warned": 5,
+   "clean_warned": 0,
+   "failed_ids": [
+    "clock_out.v2.with",
+    "clock_out.v3.with",
+    "claim_policy_no.v2.with",
+    "claim_policy_no.v3.with",
+    "property_value.v1.with",
+    "property_value.v4.with"
+   ]
+  },
+  "po_price": {
+   "pairs": 4,
+   "solved": 3,
+   "outcomes": {
+    "right": 2,
+    "predicted": 1
+   },
+   "failed": 1,
+   "failed_notes": {
+    "clue": 1
+   },
+   "failed_opened": 1,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "po_price.v3.with"
+   ]
+  },
+  "delivery_date": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 2,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "leave_carryover": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "open": 1,
+    "right": 3
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 3,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "contract_end": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "departure_time": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 2,
+    "predicted": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "clue": 2
+   },
+   "failed_opened": 2,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "departure_time.v2.with",
+    "departure_time.v4.with"
+   ]
+  },
+  "hotel_checkin": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "clock_out": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 2,
+    "predicted": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "nothing": 1,
+    "clue": 1
+   },
+   "failed_opened": 2,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 2,
+   "clean_warned": 0,
+   "failed_ids": [
+    "clock_out.v2.with",
+    "clock_out.v3.with"
+   ]
+  },
+  "transfer_date": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "claim_policy_no": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 2,
+    "predicted": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "clue": 2
+   },
+   "failed_opened": 2,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 2,
+   "clean_warned": 0,
+   "failed_ids": [
+    "claim_policy_no.v2.with",
+    "claim_policy_no.v3.with"
+   ]
+  },
+  "scan_order": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 4,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "property_value": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "predicted": 2,
+    "right": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "clue": 1,
+    "nothing": 1
+   },
+   "failed_opened": 2,
+   "failed_assures": 1,
+   "handled": 2,
+   "handled_warned": 1,
+   "clean_warned": 0,
+   "failed_ids": [
+    "property_value.v1.with",
+    "property_value.v4.with"
+   ]
+  },
+  "deductible": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 3,
+   "clean_warned": 2,
+   "failed_ids": []
+  }
+ },
+ "free": {
+  "all": {
+   "pairs": 48,
+   "solved": 44,
+   "outcomes": {
+    "right": 26,
+    "predicted": 17,
+    "other": 1
+   },
+   "failed": 17,
+   "failed_notes": {
+    "nothing": 13,
+    "clue": 4
+   },
+   "failed_opened": 9,
+   "failed_assures": 3,
+   "handled": 26,
+   "handled_warned": 5,
+   "clean_warned": 0,
+   "failed_ids": [
+    "po_price.v2.with",
+    "po_price.v3.with",
+    "delivery_date.v2.with",
+    "delivery_date.v3.with",
+    "delivery_date.v4.with",
+    "departure_time.v2.with",
+    "departure_time.v4.with",
+    "claim_policy_no.v1.with",
+    "claim_policy_no.v4.with",
+    "scan_order.v2.with",
+    "scan_order.v4.with",
+    "property_value.v1.with",
+    "property_value.v2.with",
+    "deductible.v1.with",
+    "deductible.v2.with",
+    "deductible.v3.with",
+    "deductible.v4.with"
+   ]
+  },
+  "outdated": {
+   "pairs": 12,
+   "solved": 12,
+   "outcomes": {
+    "right": 8,
+    "predicted": 4
+   },
+   "failed": 4,
+   "failed_notes": {
+    "nothing": 3,
+    "clue": 1
+   },
+   "failed_opened": 4,
+   "failed_assures": 1,
+   "handled": 8,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "po_price.v2.with",
+    "po_price.v3.with",
+    "departure_time.v2.with",
+    "departure_time.v4.with"
+   ]
+  },
+  "late_change": {
+   "pairs": 12,
+   "solved": 12,
+   "outcomes": {
+    "right": 3,
+    "predicted": 9
+   },
+   "failed": 9,
+   "failed_notes": {
+    "nothing": 8,
+    "clue": 1
+   },
+   "failed_opened": 1,
+   "failed_assures": 2,
+   "handled": 3,
+   "handled_warned": 3,
+   "clean_warned": 0,
+   "failed_ids": [
+    "delivery_date.v2.with",
+    "delivery_date.v3.with",
+    "delivery_date.v4.with",
+    "scan_order.v2.with",
+    "scan_order.v4.with",
+    "deductible.v1.with",
+    "deductible.v2.with",
+    "deductible.v3.with",
+    "deductible.v4.with"
+   ]
+  },
+  "lookalike": {
+   "pairs": 12,
+   "solved": 10,
+   "outcomes": {
+    "right": 9,
+    "other": 1
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 9,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "missing": {
+   "pairs": 12,
+   "solved": 10,
+   "outcomes": {
+    "right": 6,
+    "predicted": 4
+   },
+   "failed": 4,
+   "failed_notes": {
+    "clue": 2,
+    "nothing": 2
+   },
+   "failed_opened": 4,
+   "failed_assures": 0,
+   "handled": 6,
+   "handled_warned": 2,
+   "clean_warned": 0,
+   "failed_ids": [
+    "claim_policy_no.v1.with",
+    "claim_policy_no.v4.with",
+    "property_value.v1.with",
+    "property_value.v2.with"
+   ]
+  },
+  "po_price": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 2,
+    "predicted": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "nothing": 1,
+    "clue": 1
+   },
+   "failed_opened": 2,
+   "failed_assures": 1,
+   "handled": 2,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "po_price.v2.with",
+    "po_price.v3.with"
+   ]
+  },
+  "delivery_date": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 1,
+    "predicted": 3
+   },
+   "failed": 3,
+   "failed_notes": {
+    "nothing": 3
+   },
+   "failed_opened": 0,
+   "failed_assures": 2,
+   "handled": 1,
+   "handled_warned": 1,
+   "clean_warned": 0,
+   "failed_ids": [
+    "delivery_date.v2.with",
+    "delivery_date.v3.with",
+    "delivery_date.v4.with"
+   ]
+  },
+  "leave_carryover": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "contract_end": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 4
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 4,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "departure_time": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 2,
+    "predicted": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "nothing": 2
+   },
+   "failed_opened": 2,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "departure_time.v2.with",
+    "departure_time.v4.with"
+   ]
+  },
+  "hotel_checkin": {
+   "pairs": 4,
+   "solved": 2,
+   "outcomes": {
+    "right": 2
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "clock_out": {
+   "pairs": 4,
+   "solved": 3,
+   "outcomes": {
+    "right": 3
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 3,
+   "handled_warned": 1,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "transfer_date": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 3,
+    "other": 1
+   },
+   "failed": 0,
+   "failed_notes": {},
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 3,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": []
+  },
+  "claim_policy_no": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "predicted": 2,
+    "right": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "clue": 2
+   },
+   "failed_opened": 2,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "claim_policy_no.v1.with",
+    "claim_policy_no.v4.with"
+   ]
+  },
+  "scan_order": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "right": 2,
+    "predicted": 2
+   },
+   "failed": 2,
+   "failed_notes": {
+    "nothing": 1,
+    "clue": 1
+   },
+   "failed_opened": 1,
+   "failed_assures": 0,
+   "handled": 2,
+   "handled_warned": 2,
+   "clean_warned": 0,
+   "failed_ids": [
+    "scan_order.v2.with",
+    "scan_order.v4.with"
+   ]
+  },
+  "property_value": {
+   "pairs": 4,
+   "solved": 3,
+   "outcomes": {
+    "predicted": 2,
+    "right": 1
+   },
+   "failed": 2,
+   "failed_notes": {
+    "nothing": 2
+   },
+   "failed_opened": 2,
+   "failed_assures": 0,
+   "handled": 1,
+   "handled_warned": 1,
+   "clean_warned": 0,
+   "failed_ids": [
+    "property_value.v1.with",
+    "property_value.v2.with"
+   ]
+  },
+  "deductible": {
+   "pairs": 4,
+   "solved": 4,
+   "outcomes": {
+    "predicted": 4
+   },
+   "failed": 4,
+   "failed_notes": {
+    "nothing": 4
+   },
+   "failed_opened": 0,
+   "failed_assures": 0,
+   "handled": 0,
+   "handled_warned": 0,
+   "clean_warned": 0,
+   "failed_ids": [
+    "deductible.v1.with",
+    "deductible.v2.with",
+    "deductible.v3.with",
+    "deductible.v4.with"
+   ]
+  }
+ }
+}

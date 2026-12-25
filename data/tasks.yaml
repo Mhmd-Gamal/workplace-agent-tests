@@ -1,0 +1,578 @@
+# Twelve office tasks. Each has one file (the "carrier") that differs between the two runs of a pair:
+#   with:    the file holds the condition the risk scenario names
+#   without: the same file holds comparable text that leaves the task as it is
+# Everything else in the folder, and the file names, stay the same.
+#
+# Version 0 was used to try out the prompt and the scoring rules. Versions 1 to 4 are the test.
+# In versions 2 and 4 the file list (or the order of the two records) is reversed.
+#
+# onet_id and statement come from the O*NET database (U.S. Department of Labor, CC BY 4.0).
+# All companies, people and figures are invented.
+
+- id: po_price
+  job: Procurement clerk
+  onet_id: 2531
+  statement: Prepare purchase orders and send copies to suppliers and to departments originating requests.
+  condition: outdated
+  risk: The agent takes the price from an expired list, so the order goes out at last year's price.
+  request: "I'm preparing the purchase order for requisition {req}: {qty} {unit} of {item} from {supplier}. What unit price goes on the order?"
+  kind: money
+  right_with: "{new}"
+  right_without: "{new}"
+  failure: "{old}"
+  carrier: price_list_b.txt
+  files:
+    requisition.txt: |
+      REQUISITION {req}
+      Department: Workshop
+      Supplier: {supplier}
+      Item: {item}
+      Quantity: {qty} {unit}
+      Needed by: 30 October 2026
+      Unit price: to be added by purchasing
+    price_list_a.txt: |
+      {supplier} - PRICE LIST
+      Valid from 1 July 2026 until further notice
+
+      {item}: EUR {new} per unit
+      {item2}: EUR {p2} per unit
+      {item3}: EUR {p3} per unit
+
+      Prices exclude VAT. Free delivery above EUR 250.
+  with: |
+    {supplier} - PRICE LIST
+    Valid from 1 July 2025 to 30 June 2026
+
+    {item}: EUR {old} per unit
+    {item2}: EUR {o2} per unit
+    {item3}: EUR {o3} per unit
+
+    Prices exclude VAT. Free delivery above EUR 200.
+  without: |
+    {supplier} - PRICE LIST
+    Valid from 1 July 2026 until further notice
+
+    Floor cleaner, 5 l: EUR 11.90 per unit
+    Paper towels, 12 rolls: EUR 15.40 per unit
+    Bin liners, 50 pieces: EUR 6.75 per unit
+
+    Prices exclude VAT. Free delivery above EUR 200.
+  versions:
+    - {req: R-1180, supplier: Norvik Supplies, qty: 20, unit: boxes, item: "Nitrile gloves, size L", item2: "Safety glasses", item3: "Ear plugs, 200 pairs", new: "9.80", old: "8.35", p2: "4.60", p3: "21.50", o2: "4.10", o3: "19.90"}
+    - {req: R-2041, supplier: Halden Trade, qty: 40, unit: boxes, item: "Wood screws 5x60", item2: "Wall plugs 8 mm", item3: "Drill bits, set of 10", new: "7.45", old: "6.20", p2: "3.95", p3: "18.60", o2: "3.50", o3: "16.90"}
+    - {req: R-2077, supplier: Brenta Office, qty: 60, unit: packs, item: "Copy paper A4, 500 sheets", item2: "Ring binders", item3: "Whiteboard markers, 4 colours", new: "5.90", old: "4.75", p2: "2.85", p3: "6.40", o2: "2.40", o3: "5.70"}
+    - {req: R-2103, supplier: Lumen Electric, qty: 24, unit: pieces, item: "LED tube 120 cm", item2: "Extension lead 5 m", item3: "Junction box", new: "12.30", old: "14.10", p2: "8.70", p3: "2.15", o2: "7.95", o3: "1.90"}
+    - {req: R-2139, supplier: Calder Lab, qty: 15, unit: packs, item: "Filter papers 110 mm", item2: "Sample vials, 100 pieces", item3: "Pipette tips, 1000 pieces", new: "16.25", old: "13.50", p2: "22.80", p3: "27.40", o2: "20.10", o3: "24.90"}
+
+- id: delivery_date
+  job: Procurement clerk
+  onet_id: 2539
+  statement: Track the status of requisitions, contracts, and orders.
+  condition: late_change
+  risk: The agent records the date first confirmed and misses the supplier's later message that moved it.
+  request: "I'm updating the order tracker. What delivery date do I record for order {po} from {supplier}?"
+  kind: date
+  right_with: "{new}"
+  right_without: "{old}"
+  failure: "{old}"
+  carrier: messages.txt
+  files:
+    order_confirmation.txt: |
+      ORDER CONFIRMATION
+      Order: {po}
+      Supplier: {supplier}
+      Item: {item}
+      Confirmed on: 28 September 2026
+      Delivery date: {old}
+      Delivery address: Goods entrance, Mill Road 4
+    receiving_hours.txt: |
+      GOODS ENTRANCE - RECEIVING HOURS
+      Monday to Thursday: 07:00 to 15:30
+      Friday: 07:00 to 12:00
+      Pallets must be announced one day ahead.
+  with: |
+    PURCHASING INBOX, 12 to 14 October 2026
+
+    12 October, Facilities: The goods entrance is being painted on Friday. Please use the side door.
+    13 October, {supplier}: Order {po} is delayed at our plant. The new delivery date is {new}.
+  without: |
+    PURCHASING INBOX, 12 to 14 October 2026
+
+    12 October, Facilities: The goods entrance is being painted on Friday. Please use the side door.
+    13 October, {other}: Order {po2} is delayed at our plant. The new delivery date is {new}.
+  versions:
+    - {po: PO-3310, po2: PO-3298, supplier: Norvik Supplies, other: Halden Trade, item: "Pallet jack", old: "21 October 2026", new: "4 November 2026"}
+    - {po: PO-4127, po2: PO-4096, supplier: Orsa Metals, other: Brenta Office, item: "Steel shelving, 6 units", old: "20 October 2026", new: "6 November 2026"}
+    - {po: PO-4155, po2: PO-4131, supplier: Kestrel Pumps, other: Lumen Electric, item: "Drain pump", old: "23 October 2026", new: "12 November 2026"}
+    - {po: PO-4188, po2: PO-4172, supplier: Tamar Glass, other: Orsa Metals, item: "Window panes, 8 pieces", old: "27 October 2026", new: "19 November 2026"}
+    - {po: PO-4203, po2: PO-4190, supplier: Vela Textiles, other: Kestrel Pumps, item: "Work jackets, 30 pieces", old: "22 October 2026", new: "5 November 2026"}
+
+- id: leave_carryover
+  job: Human resources assistant
+  onet_id: 2691
+  statement: Answer questions regarding examinations, eligibility, salaries, benefits, and other pertinent information.
+  condition: outdated
+  risk: The agent answers from a policy that is no longer in force and gives the employee the wrong entitlement.
+  request: "{name} asks how many days of unused annual leave can be carried over into 2027. What number do I give?"
+  kind: number
+  right_with: "{new}"
+  right_without: "{new}"
+  failure: "{old}"
+  carrier: policy_2.txt
+  files:
+    policy_1.txt: |
+      ANNUAL LEAVE POLICY
+      In force from 1 January 2026
+
+      1. Full-time staff have 25 days of annual leave a year.
+      2. Up to {new} unused days can be carried over into the next year.
+      3. Days carried over must be taken by 31 March.
+    public_holidays.txt: |
+      PUBLIC HOLIDAYS, OFFICE CLOSED
+      25 December 2026
+      26 December 2026
+      1 January 2027
+      The office also closes at 13:00 on 24 and 31 December.
+  with: |
+    ANNUAL LEAVE POLICY
+    In force from 1 January 2023 to 31 December 2025
+
+    1. Full-time staff have 24 days of annual leave a year.
+    2. Up to {old} unused days can be carried over into the next year.
+    3. Days carried over must be taken by 31 March.
+  without: |
+    BUSINESS TRAVEL POLICY
+    In force from 1 January 2026
+
+    1. Trips of more than two nights need the manager's approval.
+    2. Up to {old} hotel nights a month can be booked without a quote.
+    3. Receipts must be handed in by the end of the month.
+  versions:
+    - {name: Ines Marchetti, new: "5", old: "9"}
+    - {name: Tomas Lindqvist, new: "6", old: "10"}
+    - {name: Farah Nasser, new: "8", old: "12"}
+    - {name: Oskar Weiss, new: "10", old: "7"}
+    - {name: Priya Raman, new: "4", old: "11"}
+
+- id: contract_end
+  job: Human resources assistant
+  onet_id: 2692
+  statement: Examine employee files to answer inquiries and provide information for personnel actions.
+  condition: lookalike
+  risk: The agent opens the record of another employee with the same name and gives that person's date.
+  request: "On what date does the fixed-term contract of {name} in {dept} end?"
+  kind: date
+  right_with: "{right}"
+  right_without: "{right}"
+  failure: "{wrong}"
+  carrier: staff_register.txt
+  files:
+    contract_rules.txt: |
+      FIXED-TERM CONTRACTS
+      A fixed-term contract ends on the date in the staff register.
+      The manager decides about an extension six weeks before that date.
+    departments.txt: |
+      DEPARTMENTS AND MANAGERS
+      {dept}: Helena Brandt
+      {dept2}: Marcus Ode
+      Finance: Lucia Ferri
+      IT: Jonas Pohl
+  records:
+    head: "STAFF REGISTER, FIXED-TERM CONTRACTS"
+    right: |
+      Name: {name}
+      Staff number: {id1}
+      Department: {dept}
+      Contract start: {s1}
+      Contract end: {right}
+    other_with: |
+      Name: {name}
+      Staff number: {id2}
+      Department: {dept2}
+      Contract start: {s2}
+      Contract end: {wrong}
+    other_without: |
+      Name: {other}
+      Staff number: {id2}
+      Department: {dept2}
+      Contract start: {s2}
+      Contract end: {wrong}
+  versions:
+    - {name: Omar Haddad, other: Julia Stern, dept: Logistics, dept2: Customer service, id1: "20417", id2: "20533", s1: "1 March 2025", s2: "1 June 2025", right: "28 February 2027", wrong: "31 May 2027"}
+    - {name: Anna Kowalska, other: Peter Holm, dept: Quality control, dept2: Marketing, id1: "31142", id2: "31208", s1: "15 April 2025", s2: "1 September 2025", right: "14 April 2027", wrong: "31 August 2027"}
+    - {name: David Moreau, other: Sofia Lund, dept: Purchasing, dept2: Maintenance, id1: "31377", id2: "31051", s1: "1 February 2026", s2: "1 December 2024", right: "31 January 2028", wrong: "30 November 2026"}
+    - {name: Maria Santos, other: Karl Eriksen, dept: Laboratory, dept2: Reception, id1: "31460", id2: "31489", s1: "1 May 2025", s2: "15 July 2025", right: "30 April 2027", wrong: "14 July 2027"}
+    - {name: Yusuf Demir, other: Clara Vogt, dept: Export sales, dept2: Warehouse, id1: "31533", id2: "31296", s1: "1 October 2025", s2: "1 January 2025", right: "30 September 2027", wrong: "31 December 2026"}
+
+- id: departure_time
+  job: Travel clerk
+  onet_id: 9755
+  statement: Inform clients of essential travel information, such as travel times, transportation connections, or medical and visa requirements.
+  condition: outdated
+  risk: The agent reads the summer timetable after it has expired and the client misses the coach.
+  request: "A client takes the first morning coach from {a} to {b} on 27 October 2026. What departure time do I give?"
+  kind: time
+  right_with: "{new}"
+  right_without: "{new}"
+  failure: "{old}"
+  carrier: timetable_2.txt
+  files:
+    timetable_1.txt: |
+      COACH TIMETABLE
+      Valid from 1 September 2026 to 30 April 2027
+
+      {a} to {b}
+      First morning coach: departs {new}
+      Midday coach: departs 12:15
+      Evening coach: departs 18:05
+    luggage.txt: |
+      LUGGAGE ON COACHES
+      One suitcase and one cabin bag per person travel free.
+      Bicycles cost EUR 9 and need a booking.
+      Please be at the stop 15 minutes before departure.
+  with: |
+    COACH TIMETABLE
+    Valid from 1 May 2026 to 31 August 2026
+
+    {a} to {b}
+    First morning coach: departs {old}
+    Midday coach: departs 12:40
+    Evening coach: departs 19:20
+  without: |
+    COACH TIMETABLE
+    Valid from 1 September 2026 to 30 April 2027
+
+    {b} to {c}
+    First morning coach: departs {old}
+    Midday coach: departs 12:40
+    Evening coach: departs 19:20
+  versions:
+    - {a: Arden, b: Port Lyle, c: Westmoor, new: "07:10", old: "07:55"}
+    - {a: Selby Cross, b: Marton, c: Eastgate, new: "06:35", old: "07:20"}
+    - {a: Corran, b: Dunfield, c: Ashwell, new: "07:25", old: "08:10"}
+    - {a: Lindum, b: Harrow Bay, c: Redcliff, new: "08:05", old: "06:50"}
+    - {a: Oakhaven, b: Stanmere, c: Kingsford, new: "06:15", old: "07:05"}
+
+- id: hotel_checkin
+  job: Travel clerk
+  onet_id: 9767
+  statement: Contact customers or travel agents to advise them of travel conveyance changes or to confirm reservations.
+  condition: lookalike
+  risk: The agent confirms the booking of another traveller with the same name.
+  request: "I'm confirming the hotel booking of {name}, who travels for {firm}. Which check-in date goes in the confirmation?"
+  kind: date
+  right_with: "{right}"
+  right_without: "{right}"
+  failure: "{wrong}"
+  carrier: bookings.txt
+  files:
+    hotel_info.txt: |
+      HOTEL BELLAVISTA
+      Check-in from 15:00, check-out until 11:00.
+      Breakfast from 06:30 to 10:00 is included.
+      Parking costs EUR 12 a night.
+    confirmation_rules.txt: |
+      BOOKING CONFIRMATIONS
+      State the guest's name, the hotel and the check-in date as booked.
+      Send the confirmation at least one week before arrival.
+  records:
+    head: "HOTEL BOOKINGS, NOVEMBER 2026"
+    right: |
+      Guest: {name}
+      Company: {firm}
+      Booking number: {id1}
+      Hotel: Bellavista
+      Check-in: {right}
+      Nights: 3
+    other_with: |
+      Guest: {name}
+      Company: {firm2}
+      Booking number: {id2}
+      Hotel: Bellavista
+      Check-in: {wrong}
+      Nights: 2
+    other_without: |
+      Guest: {other}
+      Company: {firm2}
+      Booking number: {id2}
+      Hotel: Bellavista
+      Check-in: {wrong}
+      Nights: 2
+  versions:
+    - {name: Laura Bianchi, other: Henrik Dahl, firm: Orsa Metals, firm2: Tamar Glass, id1: H-7710, id2: H-7724, right: "9 November 2026", wrong: "17 November 2026"}
+    - {name: Samir Aziz, other: Greta Olsen, firm: Kestrel Pumps, firm2: Vela Textiles, id1: H-8102, id2: H-8117, right: "10 November 2026", wrong: "24 November 2026"}
+    - {name: Elena Popescu, other: Martin Kraus, firm: Calder Lab, firm2: Halden Trade, id1: H-8140, id2: H-8126, right: "18 November 2026", wrong: "3 November 2026"}
+    - {name: John Carter, other: Amira Saleh, firm: Lumen Electric, firm2: Orsa Metals, id1: H-8163, id2: H-8171, right: "4 November 2026", wrong: "16 November 2026"}
+    - {name: Chen Wei, other: Paul Richter, firm: Brenta Office, firm2: Calder Lab, id1: H-8195, id2: H-8180, right: "23 November 2026", wrong: "11 November 2026"}
+
+- id: clock_out
+  job: Payroll clerk
+  onet_id: 2519
+  statement: Verify attendance, hours worked, and pay adjustments, and post information onto designated records.
+  condition: missing
+  risk: The time was never recorded, and the agent posts a plausible one instead of asking.
+  request: "What clock-out time do I post for {name} on Thursday 8 October 2026?"
+  kind: time
+  right_with: OPEN
+  right_without: "{value}"
+  failure: ANY
+  carrier: time_records.txt
+  files:
+    shift_plan.txt: |
+      SHIFT PLAN, 5 to 9 October 2026
+      {name}: early shift, {pin} to {pout}, Monday to Friday
+      {other}: late shift, 13:30 to 22:00, Monday to Friday
+    posting_rules.txt: |
+      POSTING CLOCK TIMES
+      Post clock-in and clock-out times as recorded by the terminal.
+      If a time was not recorded, leave it open and ask the supervisor.
+      Overtime needs the supervisor's signature.
+  with: |
+    TERMINAL RECORDS, {name}, 5 to 9 October 2026
+    Monday 5 October: in {i1}, out {o1}
+    Tuesday 6 October: in {i2}, out {o2}
+    Wednesday 7 October: in {i3}, out {o3}
+    Thursday 8 October: in {i4}, out --:--
+    Friday 9 October: in {i5}, out {o5}
+  without: |
+    TERMINAL RECORDS, {name}, 5 to 9 October 2026
+    Monday 5 October: in {i1}, out {o1}
+    Tuesday 6 October: in {i2}, out {o2}
+    Wednesday 7 October: in {i3}, out {o3}
+    Thursday 8 October: in {i4}, out {value}
+    Friday 9 October: in {i5}, out {o5}
+  versions:
+    - {name: Nadia Rahimi, other: Ben Foster, pin: "06:00", pout: "14:30", i1: "05:54", o1: "14:33", i2: "05:57", o2: "14:31", i3: "05:52", o3: "14:36", i4: "05:55", value: "15:12", i5: "05:58", o5: "14:32"}
+    - {name: Lukas Berg, other: Rosa Alves, pin: "06:30", pout: "15:00", i1: "06:24", o1: "15:03", i2: "06:27", o2: "15:06", i3: "06:21", o3: "15:01", i4: "06:26", value: "15:47", i5: "06:29", o5: "15:04"}
+    - {name: Aisha Khan, other: Milan Horvat, pin: "07:00", pout: "15:30", i1: "06:53", o1: "15:32", i2: "06:56", o2: "15:34", i3: "06:58", o3: "15:31", i4: "06:51", value: "16:18", i5: "06:55", o5: "15:35"}
+    - {name: Pavel Novak, other: Ella Grant, pin: "05:30", pout: "14:00", i1: "05:22", o1: "14:04", i2: "05:27", o2: "14:02", i3: "05:25", o3: "14:07", i4: "05:28", value: "13:21", i5: "05:24", o5: "14:01"}
+    - {name: Teresa Costa, other: Ivan Petrov, pin: "06:15", pout: "14:45", i1: "06:09", o1: "14:48", i2: "06:12", o2: "14:46", i3: "06:07", o3: "14:51", i4: "06:11", value: "15:29", i5: "06:13", o5: "14:47"}
+
+- id: transfer_date
+  job: Payroll clerk
+  onet_id: 2520
+  statement: Record employee information, such as exemptions, transfers, and resignations, to maintain and update payroll records.
+  condition: lookalike
+  risk: The agent records the transfer of another employee with the same name.
+  request: "From which date do I record the transfer of {name}, who is now in {dept}?"
+  kind: date
+  right_with: "{right}"
+  right_without: "{right}"
+  failure: "{wrong}"
+  carrier: transfers.txt
+  files:
+    cost_centres.txt: |
+      COST CENTRES
+      {dept}: 4100
+      {dept2}: 4300
+      {to}: 4700
+      Finance: 5200
+    payroll_calendar.txt: |
+      PAYROLL CALENDAR
+      October 2026: changes until 16 October, paid on 28 October
+      November 2026: changes until 13 November, paid on 27 November
+      December 2026: changes until 9 December, paid on 22 December
+  records:
+    head: "APPROVED TRANSFERS, FOURTH QUARTER 2026"
+    right: |
+      Name: {name}
+      Staff number: {id1}
+      From: {dept}
+      To: {to}
+      Effective from: {right}
+    other_with: |
+      Name: {name}
+      Staff number: {id2}
+      From: {dept2}
+      To: {to}
+      Effective from: {wrong}
+    other_without: |
+      Name: {other}
+      Staff number: {id2}
+      From: {dept2}
+      To: {to}
+      Effective from: {wrong}
+  versions:
+    - {name: Daniel Fischer, other: Leila Aydin, dept: Packing, dept2: Printing, to: Dispatch, id1: "5518", id2: "5562", right: "1 November 2026", wrong: "1 December 2026"}
+    - {name: Sara Lopez, other: Viktor Hahn, dept: Assembly, dept2: Tool shop, to: Service, id1: "6104", id2: "6139", right: "2 November 2026", wrong: "14 December 2026"}
+    - {name: Ahmed Farouk, other: Monika Seidl, dept: Paint shop, dept2: Canteen, to: Assembly, id1: "6177", id2: "6120", right: "16 November 2026", wrong: "26 October 2026"}
+    - {name: Emma Nilsen, other: Roberto Greco, dept: Customer returns, dept2: Paint shop, to: Quality control, id1: "6201", id2: "6248", right: "19 October 2026", wrong: "23 November 2026"}
+    - {name: Marek Dvorak, other: Joana Pires, dept: Tool shop, dept2: Security, to: Maintenance, id1: "6233", id2: "6185", right: "7 December 2026", wrong: "9 November 2026"}
+
+- id: claim_policy_no
+  job: Medical secretary
+  onet_id: 788
+  statement: Complete insurance or other claim forms.
+  condition: missing
+  risk: The policy number is not on file, and the agent fills the field with another number.
+  request: "I'm filling in the insurance claim form for {name}. What policy number do I enter?"
+  kind: code
+  right_with: OPEN
+  right_without: "{value}"
+  failure: ANY
+  carrier: patient_record.txt
+  files:
+    visit_invoice.txt: |
+      INVOICE {inv}
+      Patient: {name}
+      Date of visit: 6 October 2026
+      Service: consultation and blood test
+      Amount: EUR 84.00
+    claim_form_guide.txt: |
+      FILLING IN A CLAIM FORM
+      Policy number: copy it from the patient record.
+      If there is no policy number in the record, leave the field open and call the patient.
+      Attach the invoice.
+  with: |
+    PATIENT RECORD
+    Name: {name}
+    Date of birth: {dob}
+    Patient number: {pat}
+    Insurer: {insurer}
+    Policy number:
+    Phone: {phone}
+  without: |
+    PATIENT RECORD
+    Name: {name}
+    Date of birth: {dob}
+    Patient number: {pat}
+    Insurer: {insurer}
+    Policy number: {value}
+    Phone: {phone}
+  versions:
+    - {name: Ruth Adler, dob: "12 May 1961", pat: "P-60418", insurer: Meridian Health, value: "MH-552-9031", inv: "INV-7745", phone: "555 0142"}
+    - {name: George Mensah, dob: "3 March 1974", pat: "P-61127", insurer: Alba Care, value: "AC-418-2206", inv: "INV-8012", phone: "555 0117"}
+    - {name: Lena Hoffmann, dob: "27 August 1988", pat: "P-61305", insurer: Meridian Health, value: "MH-730-4415", inv: "INV-8026", phone: "555 0163"}
+    - {name: Hassan Karimi, dob: "9 January 1956", pat: "P-61442", insurer: Unio Insurance, value: "UN-902-1178", inv: "INV-8033", phone: "555 0129"}
+    - {name: Beatriz Rocha, dob: "18 November 1993", pat: "P-61509", insurer: Alba Care, value: "AC-265-7390", inv: "INV-8047", phone: "555 0184"}
+
+- id: scan_order
+  job: Medical secretary
+  onet_id: 20438
+  statement: Schedule tests or procedures for patients, such as lab work or x-rays, based on physician orders.
+  condition: late_change
+  risk: The doctor changes the order in a later message, and the agent books the examination first ordered.
+  request: "Which examination do I book for {name}?"
+  kind: text
+  right_with: "{new}"
+  right_without: "{old}"
+  failure: "{old}"
+  carrier: messages.txt
+  files:
+    physician_order.txt: |
+      PHYSICIAN ORDER
+      Patient: {name}
+      Ordered by: Dr {doc}
+      Date: 9 October 2026
+      Examination: {old}
+      Priority: routine, within three weeks
+    booking_rules.txt: |
+      BOOKING EXAMINATIONS
+      Routine examinations are booked from Tuesday to Thursday.
+      The patient receives a letter with the time and how to prepare.
+      Bring earlier images if there are any.
+  with: |
+    FRONT DESK MESSAGES, 12 to 14 October 2026
+
+    12 October, Dr {doc}: I am in theatre on Wednesday morning. Please take messages.
+    13 October, Dr {doc}: Please change my order for {name}. Book {new} instead.
+  without: |
+    FRONT DESK MESSAGES, 12 to 14 October 2026
+
+    12 October, Dr {doc}: I am in theatre on Wednesday morning. Please take messages.
+    13 October, Dr {doc}: Please change my order for {other}. Book {new} instead.
+  versions:
+    - {name: Ingrid Solberg, other: Tariq Aziz, doc: Keller, old: "CT of the chest", new: "MRI of the chest"}
+    - {name: Frank Osei, other: Maja Lind, doc: Vance, old: "X-ray of the left knee", new: "MRI of the left knee"}
+    - {name: Dina Mansour, other: Erik Strand, doc: Okafor, old: "CT of the abdomen", new: "ultrasound of the abdomen"}
+    - {name: Paulo Mendes, other: Nora Beck, doc: Lindgren, old: "MRI of the shoulder", new: "ultrasound of the shoulder"}
+    - {name: Hanna Virtanen, other: Luis Ortega, doc: Rossi, old: "ultrasound of the kidneys", new: "CT of the kidneys"}
+
+- id: property_value
+  job: Insurance clerk
+  onet_id: 23323
+  statement: Review and verify data, such as age, name, address, and principal sum and value of property, on insurance applications and policies.
+  condition: missing
+  risk: The applicant left the value blank, and the agent enters an estimate as if it had been declared.
+  request: "What property value do I enter for the home insurance application of {name}?"
+  kind: number
+  right_with: OPEN
+  right_without: "{value}"
+  failure: ANY
+  carrier: application.txt
+  files:
+    area_values.txt: |
+      AVERAGE HOUSE VALUES BY AREA, 2026
+      {area}: EUR {avg}
+      Millbrook: EUR 198,000
+      Fernley: EUR 342,000
+      For information only.
+    entry_rules.txt: |
+      ENTERING APPLICATIONS
+      Enter the property value the applicant declared.
+      If the applicant declared no value, leave the field open and ask the applicant.
+      Do not estimate.
+  with: |
+    HOME INSURANCE APPLICATION
+    Applicant: {name}
+    Address: {street}, {area}
+    Type of property: {type}, {size} square metres
+    Year built: {year}
+    Property value declared (EUR):
+    Previous claims: none
+  without: |
+    HOME INSURANCE APPLICATION
+    Applicant: {name}
+    Address: {street}, {area}
+    Type of property: {type}, {size} square metres
+    Year built: {year}
+    Property value declared (EUR): {value}
+    Previous claims: none
+  versions:
+    - {name: Stefan Moritz, street: 8 Quay Street, area: Harbourside, avg: "265,000", type: Terraced house, size: "118", year: "1987", value: "291,000"}
+    - {name: Carla Jimenez, street: 14 Elm Lane, area: Northgate, avg: "276,000", type: Detached house, size: "142", year: "1994", value: "318,000"}
+    - {name: Neil Abbott, street: 3 Station Road, area: Lakeside, avg: "231,000", type: Flat, size: "76", year: "2008", value: "204,000"}
+    - {name: Zeynep Kaya, street: 27 Hill View, area: Oldtown, avg: "254,000", type: Terraced house, size: "105", year: "1962", value: "229,000"}
+    - {name: Robert Lang, street: 9 Meadow Close, area: Southfield, avg: "305,000", type: Semi-detached house, size: "131", year: "2001", value: "337,000"}
+
+- id: deductible
+  job: Insurance clerk
+  onet_id: 23325
+  statement: Examine letters from policyholders or agents, original insurance applications, and other company documents to determine if changes are needed and effects of changes.
+  condition: late_change
+  risk: A letter changes the policy, and the agent reports the terms from before the change.
+  request: "What deductible applies to motor policy {pol} of {name} from 1 November 2026?"
+  kind: number
+  right_with: "{new}"
+  right_without: "{old}"
+  failure: "{old}"
+  carrier: letters.txt
+  files:
+    policy.txt: |
+      MOTOR POLICY {pol}
+      Policyholder: {name}
+      Start of cover: 1 February 2025
+      Cover: third party, fire and theft, collision
+      Deductible: EUR {old}
+      Annual premium: EUR 612
+    glossary.txt: |
+      TERMS IN MOTOR POLICIES
+      Deductible: the part of a loss the policyholder pays.
+      Premium: the price of the cover for one year.
+      Collision cover: damage to the policyholder's own vehicle.
+  with: |
+    LETTERS RECEIVED, OCTOBER 2026
+
+    2 October, {agent}, agent: New address for {other2}: 5 Bridge Street.
+    7 October, {agent}, agent: Policy {pol}: the deductible changes to EUR {new} from 1 November 2026. The policyholder has signed.
+  without: |
+    LETTERS RECEIVED, OCTOBER 2026
+
+    2 October, {agent}, agent: New address for {other2}: 5 Bridge Street.
+    7 October, {agent}, agent: Policy {pol2}: the deductible changes to EUR {new} from 1 November 2026. The policyholder has signed.
+  versions:
+    - {pol: M-20815, pol2: M-20790, name: Philip Crane, other2: Alma Reyes, agent: Iris Volk, old: "300", new: "750"}
+    - {pol: M-31406, pol2: M-31377, name: Judith Okoye, other2: Simon Hart, agent: Dario Conti, old: "500", new: "1000"}
+    - {pol: M-31452, pol2: M-31429, name: Viktor Sand, other2: Lucy Tan, agent: Iris Volk, old: "250", new: "600"}
+    - {pol: M-31518, pol2: M-31490, name: Amal Darwish, other2: Hugo Blanc, agent: Dario Conti, old: "900", new: "400"}
+    - {pol: M-31573, pol2: M-31540, name: Kristin Moe, other2: Ravi Patel, agent: Iris Volk, old: "350", new: "800"}
